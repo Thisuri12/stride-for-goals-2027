@@ -1,0 +1,9 @@
+{
+  "name": "stride-for-goals-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stride for Goals 2027 registration site",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
