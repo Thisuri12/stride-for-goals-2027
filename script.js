@@ -8,13 +8,12 @@ const menuButton = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#site-nav");
 const memberToggle = form.elements.clubMember;
 const clubCodeInput = form.elements.clubCode;
-const feeTotal = document.querySelector("#entry-total");
 
 const paymentSummary = document.createElement("section");
 paymentSummary.className = "payment-summary";
 paymentSummary.setAttribute("aria-live", "polite");
 paymentSummary.innerHTML = '<p class="payment-summary-kicker">PAYMENT SUMMARY</p><div class="payment-summary-row"><span>Standard entry fee</span><strong>LKR 2,500</strong></div><div class="payment-summary-row payment-summary-discount" id="summary-discount-row" hidden><span>20% club offer · you save</span><strong id="summary-savings">− LKR 500</strong></div><div class="payment-summary-total"><span>AMOUNT TO PAY</span><strong id="summary-total">LKR 2,500</strong></div>';
-form.querySelector(".form-footer").before(paymentSummary);
+document.querySelector(".payment-panel").append(paymentSummary);
 
 function updateGuardianField() {
   const minor = Number(ageInput.value) > 0 && Number(ageInput.value) < 18;
@@ -28,7 +27,6 @@ function updateClubDiscount() {
   clubCodeInput.required = enabled;
   const discounted = enabled && clubCodeInput.value.trim().toUpperCase() === "CXRSFG";
   const amount = discounted ? 2000 : 2500;
-  feeTotal.textContent = "LKR " + amount.toLocaleString("en-LK");
   document.querySelector("#summary-total").textContent = "LKR " + amount.toLocaleString("en-LK");
   document.querySelector("#summary-discount-row").hidden = !discounted;
   document.querySelector("#summary-savings").textContent = "− LKR " + (discounted ? 500 : 0).toLocaleString("en-LK");
