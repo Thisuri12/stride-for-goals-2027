@@ -166,3 +166,6 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 .payment-summary-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:11px 13px;background:var(--gold);color:var(--ink);font:800 10px/1.4 var(--sans);letter-spacing:.09em}
 .payment-summary-total strong{font:900 clamp(24px,4vw,30px)/1 var(--display);letter-spacing:0;white-space:nowrap}
 @media(max-width:700px){.payment-summary{margin-bottom:13px;padding:12px}.payment-summary-total{padding:11px}.payment-summary-total strong{font-size:26px}}
+
+/* Gap below consent checkbox */
+.payment-summary{margin-top:14px}@media(max-width:700px){.payment-summary{margin-top:12px}}
