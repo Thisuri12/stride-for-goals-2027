@@ -33,7 +33,9 @@ module.exports = async function register(req, res) {
     if (!stored.ok || !Number.isInteger(Number(stored.bibNumber)) || !Number.isInteger(Number(stored.rowNumber))) return res.status(502).json({ok:false,message:"The registration could not be saved. Please contact the event team."});
     let emailSent = false;
     try {
-      const qr = await QRCode.toDataURL(JSON.stringify({event:"Stride for Goals 2027",bib:Number(stored.bibNumber),name:registration.name,age:registration.age,distance:registration.distance,team:registration.team}),{errorCorrectionLevel:"M",margin:2,width:360,color:{dark:"#111a30",light:"#ffffff"}});
+      const runnerPayload = {event:"Stride for Goals 2027",bib:Number(stored.bibNumber),name:registration.name,age:registration.age,distance:registration.distance,team:registration.team};
+      const runnerUrl = "https://stride-for-goals-2027.vercel.app/runner.html#" + Buffer.from(JSON.stringify(runnerPayload),"utf8").toString("base64url");
+      const qr = await QRCode.toDataURL(runnerUrl,{errorCorrectionLevel:"M",margin:2,width:420,color:{dark:"#111a30",light:"#ffffff"}});
       const mail = await callSheet(endpoint,{action:"sendConfirmation",token,bibNumber:Number(stored.bibNumber),rowNumber:Number(stored.rowNumber),qrPngBase64:qr.split(",")[1]});
       emailSent = mail.ok === true && mail.emailSent === true;
     } catch { emailSent = false; }
