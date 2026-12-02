@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Runner pass · Stride for Goals 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 10%,#253458,transparent 35%),#111a30;color:#f4f1e8;font:15px/1.55 Arial,sans-serif;display:grid;place-items:center;padding:24px}.pass{width:min(100%,620px);background:#faf8f2;color:#111a30;box-shadow:0 28px 70px #0005}.top{padding:24px 28px;background:#192541;color:#fff;display:flex;align-items:center;gap:14px}.top img{width:56px;height:56px;object-fit:contain}.top b{display:block;font-size:19px;letter-spacing:.08em}.top small{color:#c3cad6;letter-spacing:.12em;font-size:10px}.content{padding:30px}.eyebrow{color:#9c7600;font-size:10px;font-weight:bold;letter-spacing:.17em}.bib{font-size:clamp(70px,18vw,112px);line-height:1;color:#d3a300;font-weight:900;letter-spacing:-.06em;margin:8px 0 0}.name{font-size:clamp(28px,7vw,42px);line-height:1.1;margin:0 0 22px;font-weight:800;overflow-wrap:anywhere}.data{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d8d5cc}.item{padding:15px 10px 15px 0;border-bottom:1px solid #d8d5cc}.item span{display:block;color:#73777d;font-size:10px;letter-spacing:.12em;text-transform:uppercase}.item strong{display:block;margin-top:4px;font-size:17px}.perks{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.perks span{border:1px solid #d4bd68;padding:7px 11px;color:#755b0c;font-size:11px;font-weight:bold}.notice{margin:22px 0 0;color:#687080;font-size:11px}.error{display:none;padding:24px}.foot{padding:15px 28px;border-top:1px solid #ddd9cd;font-size:10px;color:#727781;letter-spacing:.1em}@media(max-width:460px){body{padding:12px}.content{padding:22px}.top{padding:18px 22px}.item strong{font-size:15px}}
+</style>
+</head>
+<body>
+<main class="pass" id="pass" hidden>
+<header class="top"><img src="/assets/stride-for-goals-logo.png" alt=""><div><b>STRIDE FOR GOALS</b><small>LEO CLUB OF COLOMBO MILLENNIUM</small></div></header>
+<section class="content"><div class="eyebrow">OFFICIAL RUNNER PASS · 17 JANUARY 2027</div><div class="bib" id="bib"></div><h1 class="name" id="name"></h1>
+<div class="data"><div class="item"><span>Race category</span><strong id="distance"></strong></div><div class="item"><span>Age</span><strong id="age"></strong></div><div class="item"><span>Club / Team</span><strong id="team"></strong></div><div class="item"><span>Event</span><strong>Stride for Goals 2027</strong></div></div>
+<div class="perks"><span>✓ Event e-certificate</span><span>✓ Finisher medal</span></div><p class="notice">Show this pass to the event team at check-in. Keep your runner QR private.</p></section><footer class="foot">COLOMBO · SRI LANKA</footer></main>
+<main class="pass error" id="error"><div class="content"><div class="eyebrow">RUNNER PASS</div><h1>We couldn’t read this QR code.</h1><p>Open the QR code from your Stride for Goals confirmation email, or ask the event team for help.</p></div></main>
+<script>
+try{const raw=location.hash.slice(1);const pad=raw.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-raw.length%4)%4);const bytes=Uint8Array.from(atob(pad),c=>c.charCodeAt(0));const d=JSON.parse(new TextDecoder().decode(bytes));if(d.event!=='Stride for Goals 2027'||!Number.isInteger(d.bib)||d.bib<100||typeof d.name!=='string'||typeof d.distance!=='string')throw Error();document.getElementById('bib').textContent=String(d.bib).padStart(3,'0');document.getElementById('name').textContent=d.name;document.getElementById('distance').textContent=d.distance;document.getElementById('age').textContent=Number.isInteger(d.age)?d.age:'—';document.getElementById('team').textContent=d.team||'Independent';document.getElementById('pass').hidden=false;document.getElementById('error').style.display='none'}catch{document.getElementById('error').style.display='block'}
+</script>
+</body>
+</html>
