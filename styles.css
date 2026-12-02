@@ -72,4 +72,4 @@
 .footer-club-logo{width:100px;height:100px;flex:0 0 100px}
 .goals{width:100vw;margin-inline:calc(50% - 50vw)}
 .goal-grid{border-top:1px solid rgba(17,26,48,.2);border-left:1px solid rgba(17,26,48,.2);gap:0}
-.goal-card{border-right:1px solid rgba(17,26,48,.2);border-bottom:1px solid rgba(17,26,48,.2);background:transparent}
+.goal-card{border-right:1px solid rgba(17,26,48,.2);border-bottom:1px solid rgba(17,26,48,.2);background:transparent}#club-discount-note{display:none!important}
