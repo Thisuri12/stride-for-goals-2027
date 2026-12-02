@@ -97,3 +97,18 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 .payment-instructions dd{color:#fff;font-size:11px}
 .payment-instructions>p{color:#d6dbe3}
 .goals,.day,.register{position:relative;left:50%;width:100vw;margin-left:-50vw;margin-right:0}
+
+
+/* Higher contrast for the live payment panel */
+.payment-panel{display:block;margin:0 0 18px;padding:0;overflow:hidden;border:1px solid #b68700;border-radius:4px;background:#111a30;color:#f4f1e8;box-shadow:0 6px 18px rgba(17,26,48,.16)}
+.payment-panel>.form-step{margin:0;padding:9px 15px;background:#192541;color:#ffdc61;font:700 9px/1.4 var(--sans);letter-spacing:.16em}
+.payment-panel>h4{margin:0;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.17);color:#fff;font:700 22px/1.15 var(--display)}
+.payment-panel dl{display:grid;grid-template-columns:minmax(92px,.65fr) minmax(0,1.35fr);gap:0 14px;margin:0;padding:4px 15px}
+.payment-panel dt,.payment-panel dd{min-width:0;margin:0;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.payment-panel dt{color:#c8cfdb;font:600 9px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase}
+.payment-panel dd{color:#fff;font:700 11px/1.4 var(--sans);overflow-wrap:anywhere}
+.payment-panel dd:nth-of-type(2){color:#ffdc61;font-size:15px;letter-spacing:.04em}
+.payment-panel>p:not(.form-step){margin:0;padding:10px 15px;color:#d6dbe3;font:400 9px/1.55 var(--sans)}
+.payment-panel .entry-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:11px 15px;border-top:1px solid rgba(255,220,97,.45);background:#ecb91c;color:#111a30;font:700 9px/1.4 var(--sans);letter-spacing:.1em}
+.payment-panel .entry-total strong{color:#111a30;font:800 23px/1 var(--display);letter-spacing:0}
+@media(max-width:700px){.payment-panel>.form-step{padding-inline:12px}.payment-panel>h4{padding:11px 12px;font-size:21px}.payment-panel dl{grid-template-columns:minmax(82px,.6fr) minmax(0,1.4fr);gap:0 10px;padding-inline:12px}.payment-panel dt,.payment-panel dd{padding:8px 0}.payment-panel>p:not(.form-step){padding:9px 12px}.payment-panel .entry-total{padding:10px 12px}.payment-panel .entry-total strong{font-size:22px}}
