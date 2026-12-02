@@ -129,7 +129,7 @@ form.addEventListener("submit", async event => {
       updateGuardianField();
       updateClubDiscount();
       statusBox.textContent = result.emailSent
-        ? "Registration complete! Your BIB is " + result.bibNumber + ". Your confirmation email with QR code has been sent."
+                ? "Registration successful! We emailed your BIB number " + result.bibNumber + " and registration details with the confirmation QR code. Please check your inbox and spam folder."
         : "Registration saved. Your BIB is " + result.bibNumber + ". Please contact the event team to receive your confirmation QR code.";
       statusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
