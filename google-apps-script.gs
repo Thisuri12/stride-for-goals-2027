@@ -8,7 +8,7 @@ const FIRST_BIB_NUMBER = 100;
 const REGISTRATION_HEADERS = [
   "Submitted at", "BIB", "Full name", "Email", "Phone", "Age", "Run club / team",
   "Distance", "Emergency contact name", "Emergency contact phone", "Guardian consent",
-  "Entry fee (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID"
+  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID"
 ];
 
 function doPost(event) {
@@ -33,13 +33,14 @@ function registerRunner(data, spreadsheetId) {
     requestId: clean(data.requestId, 80), name: clean(data.name, 100), email: clean(data.email, 254).toLowerCase(),
     phone: clean(data.phone, 30), emergencyName: clean(data.emergencyName, 100), emergencyPhone: clean(data.emergencyPhone, 30),
     age: Number(data.age), team: clean(data.team, 100), distance: clean(data.distance, 40),
-    guardianConsent: data.guardianConsent === true, consent: data.consent === true
+    guardianConsent: data.guardianConsent === true, consent: data.consent === true, clubMember: data.clubMember === true, clubCode: clean(data.clubCode, 20).toUpperCase()
   };
   const distances = ["2K Fun Run", "5K Community Run", "10K Competitive Run"];
   if (!/^[a-f0-9-]{36}$/i.test(runner.requestId) || !runner.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(runner.email) || runner.phone.length < 7 || !runner.emergencyName || runner.emergencyPhone.length < 7 || !Number.isInteger(runner.age) || runner.age < 1 || runner.age > 110 || distances.indexOf(runner.distance) < 0 || runner.consent !== true) return respond({ ok: false, error: "invalid_registration" });
   if (runner.distance === "10K Competitive Run" && runner.age < 16) return respond({ ok: false, error: "age_requirement" });
   if (runner.age < 18 && runner.guardianConsent !== true) return respond({ ok: false, error: "guardian_consent_required" });
-  if (Number(data.entryFeeLkr) !== ENTRY_FEE_LKR) return respond({ ok: false, error: "invalid_entry_fee" });
+  const fee = runner.clubMember ? 2000 : ENTRY_FEE_LKR;
+  if ((runner.clubMember && runner.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return respond({ ok: false, error: "invalid_entry_fee" });
   const proof = data.paymentProof || {};
   const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
   if (allowedTypes.indexOf(proof.mimeType) < 0 || typeof proof.base64 !== "string" || proof.base64.length > 2800000) return respond({ ok: false, error: "invalid_payment_receipt" });
@@ -62,7 +63,7 @@ function registerRunner(data, spreadsheetId) {
     const row = sheet.getLastRow() + 1;
     sheet.appendRow([new Date(), bib, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
       safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
-      runner.age < 18 ? "Confirmed" : "Not applicable", ENTRY_FEE_LKR, receipt.getUrl(), "Pending", runner.requestId]);
+      runner.age < 18 ? "Confirmed" : "Not applicable", fee, runner.clubMember ? "Yes" : "No", runner.clubMember ? runner.clubCode : "", runner.clubMember ? 500 : 0, receipt.getUrl(), "Pending", runner.requestId]);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(bib + 1));
     return respond({ ok: true, bibNumber: bib, rowNumber: row });
   } finally { lock.releaseLock(); }
@@ -77,9 +78,9 @@ function sendConfirmation(data, spreadsheetId) {
   if (!recipient || !name) return respond({ ok: false, error: "registration_not_found" });
   const qrBlob = Utilities.newBlob(Utilities.base64Decode(qrBase64), "image/png", "stride-for-goals-bib-" + bib + ".png");
   MailApp.sendEmail({to: recipient, subject: "Stride for Goals 2027 registration — BIB " + bib,
-    body: "Hello " + name + ",\n\nYour registration for " + distance + " is recorded. Your BIB number is " + bib + ". Your QR code is attached. Please bring it on event day for check-in.\n\nEntry fee: LKR 2,500 per person\nEvent: Sunday, 17 January 2027\n\nLeo Club of Colombo Millennium",
+    body: "Hello " + name + ",\n\nYour registration for " + distance + " is recorded. Your BIB number is " + bib + ". Your QR code is attached. Please bring it on event day for check-in.\n\nEntry fee: LKR " + sheet.getRange(row, 12).getValue() + " per person\nEvent: Sunday, 17 January 2027\n\nLeo Club of Colombo Millennium",
     attachments: [qrBlob], name: "Stride for Goals 2027"});
-  sheet.getRange(row, 14).setValue("Sent " + new Date());
+  sheet.getRange(row, 17).setValue("Sent " + new Date());
   return respond({ ok: true, emailSent: true });
 }
 
