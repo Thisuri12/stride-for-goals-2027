@@ -54,6 +54,11 @@ function registerRunner(data, spreadsheetId) {
     if (lastRow > 1) {
       const match = sheet.getRange(2, requestColumn, lastRow - 1, 1).createTextFinder(runner.requestId).matchEntireCell(true).findNext();
       if (match) return respond({ ok: true, bibNumber: Number(sheet.getRange(match.getRow(), 2).getValue()), rowNumber: match.getRow() });
+      const emailColumn = REGISTRATION_HEADERS.indexOf("Email") + 1;
+      const registeredEmails = sheet.getRange(2, emailColumn, lastRow - 1, 1).getDisplayValues();
+      if (registeredEmails.some(function (row) { return String(row[0]).trim().toLowerCase() === runner.email; })) {
+        return respond({ ok: false, error: "email_already_registered" });
+      }
     }
     const bytes = Utilities.base64Decode(proof.base64);
     if (!bytes.length || bytes.length > 2097152) return respond({ ok: false, error: "invalid_payment_receipt" });
