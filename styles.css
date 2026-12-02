@@ -146,3 +146,11 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 /* Restore the WhatsApp button border and center its mark optically */
 .whatsapp-link{border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(0,0,0,.34),0 0 0 4px rgba(37,211,102,.18)}
 .whatsapp-link::before{position:absolute;inset:0;margin:auto;transform:translate(1px,0)}
+
+
+/* Make the medal and e-certificate easy to spot */
+.race-note{display:block;margin:24px 0 0;padding:18px 20px;text-align:left;border:1px solid rgba(236,185,28,.45);border-left:4px solid var(--gold);border-radius:3px;background:rgba(25,37,65,.92);color:var(--cream);font:500 14px/1.7 var(--sans);letter-spacing:normal}
+.race-note::before{content:"ENTRY INCLUDES";display:block;margin-bottom:7px;color:var(--gold-light);font:800 10px/1.4 var(--sans);letter-spacing:.16em}
+.race-note>b{display:block;margin-bottom:5px;color:var(--gold-light);font-size:16px}
+.race-note strong{display:block;margin-top:7px;color:#fff;font-weight:800}
+@media(max-width:700px){.race-note{padding:15px 14px;font-size:13px}.race-note>b{font-size:15px}}
