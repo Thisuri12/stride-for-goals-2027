@@ -30,7 +30,26 @@ module.exports = async function register(req, res) {
   if (!endpoint || !token) return res.status(503).json({ok:false,message:"Online registration is temporarily unavailable. Please contact the event team."});
   try {
     const stored = await callSheet(endpoint,{action:"register",...registration,token,entryFeeLkr:fee,paymentProof:{fileName:clean(proof.fileName,150),mimeType:proof.mimeType,base64:proof.base64}});
-    if (!stored.ok || !Number.isInteger(Number(stored.bibNumber)) || !Number.isInteger(Number(stored.rowNumber))) return res.status(502).json({ok:false,message:"The registration could not be saved. Please contact the event team."});
+    const webhookError = typeof stored.error === "string" ? stored.error : "";
+    if (!stored.ok) {
+      if (webhookError) console.error("Registration webhook rejected request:", webhookError);
+      const failures = {
+        not_configured: { status: 503, message: "The registration service needs organizer setup. Please contact the event team." },
+        unauthorized: { status: 503, message: "The registration service connection needs attention. Please contact the event team." },
+        invalid_registration: { status: 400, message: "Some registration details could not be verified. Please review the form and try again." },
+        age_requirement: { status: 400, message: "The 10K competitive category is for runners aged 16 and over." },
+        guardian_consent_required: { status: 400, message: "Please confirm parent or guardian consent for participants under 18." },
+        invalid_entry_fee: { status: 400, message: "The membership offer or payment amount could not be verified. Check the code and amount, then try again." },
+        invalid_payment_receipt: { status: 400, message: "The payment receipt could not be accepted. Upload a PDF, JPG, PNG or WebP file up to 2 MB and try again." },
+        registration_failed: { status: 503, message: "The registration service could not save your details. Please contact the event team." }
+      };
+      const failure = failures[webhookError];
+      return res.status(failure ? failure.status : 502).json({ok:false,message:failure ? failure.message : "The registration could not be saved. Please contact the event team."});
+    }
+    if (!Number.isInteger(Number(stored.bibNumber)) || !Number.isInteger(Number(stored.rowNumber))) {
+      console.error("Registration webhook returned an incomplete success response.");
+      return res.status(502).json({ok:false,message:"The registration could not be saved. Please contact the event team."});
+    }
     let emailSent = false;
     try {
       const runnerPayload = {event:"Stride for Goals 2027",bib:Number(stored.bibNumber),name:registration.name,age:registration.age,distance:registration.distance,team:registration.team};
