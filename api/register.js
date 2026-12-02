@@ -65,7 +65,7 @@ module.exports = async function register(req, res) {
 };
 module.exports.config = {api:{bodyParser:{sizeLimit:"3mb"}}};
 async function callSheet(endpoint,payload) {
-  const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+  const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),signal:AbortSignal.timeout(payload.action === "register" ? 30000 : 15000)});
   const responseText = await response.text();
   let result;
   try { result = responseText ? JSON.parse(responseText) : null; }
