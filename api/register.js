@@ -1,6 +1,6 @@
 const QRCode = require("qrcode");
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DISTANCES = new Set(["2K Fun Run", "5K Community Run", "10K Competitive Run"]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;const DISTANCES = new Set(["2K Fun Run", "5K Community Run", "10K Competitive Run"]);
+const VALID_OFFER_CODES = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
 const FILE_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 module.exports = async function register(req, res) {
@@ -21,7 +21,7 @@ module.exports = async function register(req, res) {
   if (registration.distance === "10K Competitive Run" && registration.age < 16) return res.status(400).json({ok:false,message:"The 10K competitive category is for runners aged 16 and over."});
   if (registration.age < 18 && !registration.guardianConsent) return res.status(400).json({ok:false,message:"Please confirm parent or guardian consent for participants under 18."});
   const fee = registration.clubMember ? 2000 : 2500;
-  if ((registration.clubMember && registration.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ok:false,message:"Your membership code isn’t valid. Check it and try again, or continue at the standard entry fee."});
+  if ((registration.clubMember && !VALID_OFFER_CODES.has(registration.clubCode)) || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ok:false,message:"That club or sponsor offer code isn’t valid. Check it and try again, or continue at the standard entry fee."});
   const proof = data.paymentProof;
   if (!proof || typeof proof !== "object" || !FILE_TYPES.has(proof.mimeType) || typeof proof.base64 !== "string" || proof.base64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4 + 8) return res.status(400).json({ok:false,message:"Attach a PDF, JPG, PNG or WebP receipt no larger than 2 MB."});
   const bytes = Buffer.from(proof.base64,"base64");
