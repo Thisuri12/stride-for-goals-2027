@@ -122,7 +122,7 @@ form.addEventListener("submit", async event => {
         }
       })
     });
-    const result = await response.json();
+    const responseText = await response.text(); let result; try { result = responseText ? JSON.parse(responseText) : {}; } catch { throw new Error(response.ok ? "The registration service returned an unreadable response. Please try again or contact the event team." : "The registration service is temporarily unavailable (HTTP " + response.status + "). Please try again shortly or contact the event team."); }
     if (response.ok && result.ok) {
       form.reset();
       updateGuardianField();
