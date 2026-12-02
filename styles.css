@@ -44,3 +44,21 @@
   .payment-instructions dl { grid-template-columns:1fr; gap:4px; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-art { transition:none; } }
+
+
+/* Subtle running cycle for the illustrated runner */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-runner { animation: runner-bob .5s ease-in-out infinite alternate; }
+  .runner-body { animation: runner-body .5s ease-in-out infinite alternate; }
+  .arm-a { animation: runner-arm-a .5s ease-in-out infinite alternate; }
+  .arm-b { animation: runner-arm-b .5s ease-in-out infinite alternate; }
+  .leg-a { animation: runner-leg-a .5s ease-in-out infinite alternate; }
+  .leg-b { animation: runner-leg-b .5s ease-in-out infinite alternate; }
+}
+@keyframes runner-bob { from { transform: translateZ(58px) rotate(18deg) translateY(1px); } to { transform: translateZ(58px) rotate(18deg) translateY(-5px); } }
+@keyframes runner-body { from { transform: rotate(-19deg); } to { transform: rotate(-23deg); } }
+@keyframes runner-arm-a { from { transform: rotate(48deg); } to { transform: rotate(68deg); } }
+@keyframes runner-arm-b { from { transform: rotate(-53deg); } to { transform: rotate(-73deg); } }
+@keyframes runner-leg-a { from { transform: rotate(20deg); } to { transform: rotate(52deg); } }
+@keyframes runner-leg-b { from { transform: rotate(-26deg); } to { transform: rotate(-58deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-runner, .runner-body, .runner-arm, .runner-leg { animation: none !important; } }
