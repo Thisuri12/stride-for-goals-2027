@@ -21,7 +21,7 @@ module.exports = async function register(req, res) {
   if (registration.distance === "10K Competitive Run" && registration.age < 16) return res.status(400).json({ok:false,message:"The 10K competitive category is for runners aged 16 and over."});
   if (registration.age < 18 && !registration.guardianConsent) return res.status(400).json({ok:false,message:"Please confirm parent or guardian consent for participants under 18."});
   const fee = registration.clubMember ? 2000 : 2500;
-  if ((registration.clubMember && registration.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ok:false,message:"Enter the valid club code CXRSFG for the 20% discount, or choose the standard entry fee."});
+  if ((registration.clubMember && registration.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ok:false,message:"Your membership code isn’t valid. Check it and try again, or continue at the standard entry fee."});
   const proof = data.paymentProof;
   if (!proof || typeof proof !== "object" || !FILE_TYPES.has(proof.mimeType) || typeof proof.base64 !== "string" || proof.base64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4 + 8) return res.status(400).json({ok:false,message:"Attach a PDF, JPG, PNG or WebP receipt no larger than 2 MB."});
   const bytes = Buffer.from(proof.base64,"base64");
