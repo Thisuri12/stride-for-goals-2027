@@ -36,6 +36,7 @@ module.exports = async function register(req, res) {
       const failures = {
         not_configured: { status: 503, message: "The registration service needs organizer setup. Please contact the event team." },
         unauthorized: { status: 503, message: "The registration service connection needs attention. Please contact the event team." },
+        email_already_registered: { status: 409, message: "This email address is already registered. Each email can be used for one registration. Contact the event team if you need help correcting an existing entry." },
         invalid_registration: { status: 400, message: "Some registration details could not be verified. Please review the form and try again." },
         age_requirement: { status: 400, message: "The 10K competitive category is for runners aged 16 and over." },
         guardian_consent_required: { status: 400, message: "Please confirm parent or guardian consent for participants under 18." },
