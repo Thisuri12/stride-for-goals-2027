@@ -62,3 +62,13 @@
 @keyframes runner-leg-a { from { transform: rotate(20deg); } to { transform: rotate(52deg); } }
 @keyframes runner-leg-b { from { transform: rotate(-26deg); } to { transform: rotate(-58deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-runner, .runner-body, .runner-arm, .runner-leg { animation: none !important; } }
+
+
+/* Requested visual refinements */
+@media (min-width:1200px){.hero{grid-template-columns:.88fr 1.12fr;gap:3vw}.hero-art{height:min(65svh,620px);max-width:850px}.hero-mark{font-size:clamp(76px,8.2vw,140px)}}
+@media (min-width:951px) and (max-height:980px){.hero-art{height:min(65svh,620px);max-width:850px}}
+@media (min-width:701px) and (max-width:950px){.hero{grid-template-columns:.9fr 1.1fr}.hero-art{height:clamp(430px,56vh,560px);max-width:720px}}
+@media (max-width:700px){.hero-art{height:min(72vw,440px);min-height:320px}.footer-club-logo{width:68px;height:68px;flex:0 0 68px}}
+.footer-club-logo{width:100px;height:100px;flex:0 0 100px}
+.goal-grid{border:0;gap:20px 14px}
+.goal-card{border:0;background:rgba(17,26,48,.035)}
