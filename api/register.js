@@ -15,11 +15,13 @@ module.exports = async function register(req, res) {
     requestId: clean(data.requestId,80), name: clean(data.name,100), email: clean(data.email,254).toLowerCase(),
     phone: clean(data.phone,30), emergencyName: clean(data.emergencyName,100), emergencyPhone: clean(data.emergencyPhone,30),
     age: Number(data.age), team: clean(data.team,100), distance: clean(data.distance,40),
-    guardianConsent: data.guardianConsent === true, consent: data.consent === true
+    guardianConsent: data.guardianConsent === true, consent: data.consent === true, clubMember: data.clubMember === true, clubCode: clean(data.clubCode,20).toUpperCase()
   };
   if (!/^[a-f0-9-]{36}$/i.test(registration.requestId) || !registration.name || !EMAIL_PATTERN.test(registration.email) || registration.phone.length < 7 || !registration.emergencyName || registration.emergencyPhone.length < 7 || !Number.isInteger(registration.age) || registration.age < 1 || registration.age > 110 || !DISTANCES.has(registration.distance) || !registration.consent) return res.status(400).json({ok:false,message:"Some details are missing or invalid. Please check the form and try again."});
   if (registration.distance === "10K Competitive Run" && registration.age < 16) return res.status(400).json({ok:false,message:"The 10K competitive category is for runners aged 16 and over."});
   if (registration.age < 18 && !registration.guardianConsent) return res.status(400).json({ok:false,message:"Please confirm parent or guardian consent for participants under 18."});
+  const fee = registration.clubMember ? 2000 : 2500;
+  if ((registration.clubMember && registration.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ok:false,message:"Enter the valid club code CXRSFG for the 20% discount, or choose the standard entry fee."});
   const proof = data.paymentProof;
   if (!proof || typeof proof !== "object" || !FILE_TYPES.has(proof.mimeType) || typeof proof.base64 !== "string" || proof.base64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4 + 8) return res.status(400).json({ok:false,message:"Attach a PDF, JPG, PNG or WebP receipt no larger than 2 MB."});
   const bytes = Buffer.from(proof.base64,"base64");
@@ -27,7 +29,7 @@ module.exports = async function register(req, res) {
   const endpoint = process.env.REGISTRATION_SHEET_WEBHOOK, token = process.env.REGISTRATION_TOKEN;
   if (!endpoint || !token) return res.status(503).json({ok:false,message:"Online registration is temporarily unavailable. Please contact the event team."});
   try {
-    const stored = await callSheet(endpoint,{action:"register",...registration,token,entryFeeLkr:2500,paymentProof:{fileName:clean(proof.fileName,150),mimeType:proof.mimeType,base64:proof.base64}});
+    const stored = await callSheet(endpoint,{action:"register",...registration,token,entryFeeLkr:fee,paymentProof:{fileName:clean(proof.fileName,150),mimeType:proof.mimeType,base64:proof.base64}});
     if (!stored.ok || !Number.isInteger(Number(stored.bibNumber)) || !Number.isInteger(Number(stored.rowNumber))) return res.status(502).json({ok:false,message:"The registration could not be saved. Please contact the event team."});
     let emailSent = false;
     try {
