@@ -63,7 +63,9 @@ function registerRunner(data, spreadsheetId) {
     const bytes = Utilities.base64Decode(proof.base64);
     if (!bytes.length || bytes.length > 2097152) return respond({ ok: false, error: "invalid_payment_receipt" });
     const safeName = clean(proof.fileName, 120).replace(/[\\/:*?"<>|]/g, "_") || "payment-receipt";
-    const receipt = DriveApp.createFile(Utilities.newBlob(bytes, proof.mimeType, runner.requestId + "-" + safeName));
+    const receiptBlob = Utilities.newBlob(bytes, proof.mimeType, runner.requestId + "-" + safeName);
+    const receiptFolderId = PropertiesService.getScriptProperties().getProperty("RECEIPT_FOLDER_ID");
+    const receipt = receiptFolderId ? DriveApp.getFolderById(receiptFolderId).createFile(receiptBlob) : DriveApp.createFile(receiptBlob);
     const bib = Math.max(FIRST_BIB_NUMBER, Number(PropertiesService.getScriptProperties().getProperty("NEXT_BIB_NUMBER")) || FIRST_BIB_NUMBER);
     const row = sheet.getLastRow() + 1;
     sheet.appendRow([new Date(), bib, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,

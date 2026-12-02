@@ -135,7 +135,7 @@ form.addEventListener("submit", async event => {
     throw new Error(result.message || "We couldn’t send your registration. Please email the event team.");
   } catch (error) {
     statusBox.classList.add("error");
-    statusBox.textContent = error.message || "We couldn’t send your registration. Please email cmillenniumleos@gmail.com.";
+    statusBox.textContent = error.message || "We couldn’t send your registration. Please email strideforgoals@gmail.com.";
   } finally {
     submitButton.disabled = false;
     submitButton.querySelector("span").textContent = "Send registration";

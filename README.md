@@ -10,7 +10,7 @@ Responsive event website and registration page for the Leo Club of Colombo Mille
 - Entry fee: LKR 2,000 per person
 - The 10K is for participants aged 16 and over; awards are described in the proposal
 - Event schedule is shown as tentative, as specified in the proposal
-- Contact: cmillenniumleos@gmail.com
+- Contact: strideforgoals@gmail.com
 
 ## Deploy the site
 
