@@ -87,3 +87,13 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 .footer-bottom{padding-right:82px}
 @media(max-width:700px){.footer-bottom{padding-right:72px}}
 .goals,.day,.register{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+
+/* Clear payment card hierarchy and true full-bleed section backgrounds */
+.payment-instructions{margin:0 0 18px;padding:16px 18px;border:0;border-radius:3px;background:#111a30;color:#f4f1e8}
+.payment-kicker{color:#ffdc61}
+.payment-instructions>strong{color:#fff;font-size:20px;margin:4px 0 12px}
+.payment-instructions dl{grid-template-columns:1fr 1.5fr;gap:8px 14px}
+.payment-instructions dt{color:#c8cfdb;font-size:10px}
+.payment-instructions dd{color:#fff;font-size:11px}
+.payment-instructions>p{color:#d6dbe3}
+.goals,.day,.register{position:relative;left:50%;width:100vw;margin-left:-50vw;margin-right:0}
