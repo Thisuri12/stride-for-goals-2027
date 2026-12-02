@@ -169,3 +169,10 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 
 /* Gap below consent checkbox */
 .payment-summary{margin-top:14px}@media(max-width:700px){.payment-summary{margin-top:12px}}
+
+/* Keep payment instructions and live total together above the receipt upload. */
+.payment-panel{grid-column:1/-1}
+.payment-panel .payment-summary{margin:0;padding:10px 15px 0;border:0;border-top:1px solid rgba(255,255,255,.16);border-radius:0;background:transparent}
+.payment-panel .payment-summary-total{margin:8px -15px 0;padding:11px 15px}
+.email-hint{font-size:9px!important;color:#73777d!important}
+@media(max-width:700px){.payment-panel .payment-summary{padding-inline:12px}.payment-panel .payment-summary-total{margin-inline:-12px;padding-inline:12px}}
