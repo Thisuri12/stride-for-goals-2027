@@ -128,7 +128,7 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 /* Align the payment panel with the site's blue and make key actions easier to read */
 .payment-panel{background:var(--ink-2)}
 .payment-panel>.form-step{background:var(--ink)}
-.payment-panel>p:not(.form-step)::after{content:"Club member offer: save 20% (LKR 500) with a valid membership code. Member total: LKR 2,000.";display:block;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);color:#ffdc61;font-weight:700}
+.payment-panel>p:not(.form-step)::after{content:"Club and sponsor offer: save 20% (LKR 500) with a valid code. Offer total: LKR 2,000.";display:block;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);color:#ffdc61;font-weight:700}
 .submit-button{min-height:50px;padding:14px 18px;gap:18px;font-size:12px}
 .submit-button>span{font-size:12px;font-weight:800;letter-spacing:.06em}
 .submit-button>b{font-size:19px}

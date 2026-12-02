@@ -5,6 +5,7 @@
  */
 const ENTRY_FEE_LKR = 2500;
 const FIRST_BIB_NUMBER = 100;
+const VALID_OFFER_CODES = ["CXRSFG", "LOSSFG", "SRSFG"];
 const REGISTRATION_HEADERS = [
   "Submitted at", "BIB", "Full name", "Email", "Phone", "Age", "Run club / team",
   "Distance", "Emergency contact name", "Emergency contact phone", "Guardian consent",
@@ -40,7 +41,7 @@ function registerRunner(data, spreadsheetId) {
   if (runner.distance === "10K Competitive Run" && runner.age < 16) return respond({ ok: false, error: "age_requirement" });
   if (runner.age < 18 && runner.guardianConsent !== true) return respond({ ok: false, error: "guardian_consent_required" });
   const fee = runner.clubMember ? 2000 : ENTRY_FEE_LKR;
-  if ((runner.clubMember && runner.clubCode !== "CXRSFG") || Number(data.entryFeeLkr) !== fee) return respond({ ok: false, error: "invalid_entry_fee" });
+  if ((runner.clubMember && VALID_OFFER_CODES.indexOf(runner.clubCode) < 0) || Number(data.entryFeeLkr) !== fee) return respond({ ok: false, error: "invalid_entry_fee" });
   const proof = data.paymentProof || {};
   const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
   if (allowedTypes.indexOf(proof.mimeType) < 0 || typeof proof.base64 !== "string" || proof.base64.length > 2800000) return respond({ ok: false, error: "invalid_payment_receipt" });

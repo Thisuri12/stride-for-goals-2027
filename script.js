@@ -8,6 +8,7 @@ const menuButton = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#site-nav");
 const memberToggle = form.elements.clubMember;
 const clubCodeInput = form.elements.clubCode;
+const validOfferCodes = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
 
 const paymentSummary = document.createElement("section");
 paymentSummary.className = "payment-summary";
@@ -25,7 +26,7 @@ function updateClubDiscount() {
   const enabled = memberToggle.checked;
   document.querySelector("#club-code-row").classList.toggle("visible", enabled);
   clubCodeInput.required = enabled;
-  const discounted = enabled && clubCodeInput.value.trim().toUpperCase() === "CXRSFG";
+  const discounted = enabled && validOfferCodes.has(clubCodeInput.value.trim().toUpperCase());
   const amount = discounted ? 2000 : 2500;
   document.querySelector("#summary-total").textContent = "LKR " + amount.toLocaleString("en-LK");
   document.querySelector("#summary-discount-row").hidden = !discounted;
