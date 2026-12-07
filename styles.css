@@ -229,12 +229,13 @@ body{font-family:var(--display);font-size:17.6px}.hero-description,.intro-copy,.
 .package-runner-note{margin:0 0 12px;color:#73777d;font:400 9.9px/1.55 var(--sans)}
 
 
-/* Prominent event metadata */
-.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:44px;color:var(--cream);font-size:13px;font-weight:700;letter-spacing:.1em}
-.hero-meta>span{display:flex;align-items:center;gap:7px;line-height:1.2}
+/* Clear, high-contrast event metadata */
+.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:44px;color:var(--cream);font-size:13px;font-weight:700;letter-spacing:.1em}
+.hero-meta>span{display:flex;align-items:center;gap:7px;min-height:42px;padding:7px 11px;border:1px solid rgba(236,185,28,.72);border-radius:3px;background:rgba(236,185,28,.1);line-height:1.2;box-shadow:0 3px 12px rgba(0,0,0,.14)}
 .hero-meta b{font:700 38px/1 var(--display);color:var(--gold);margin:0}
-.hero-meta .hero-meta-start{padding:8px 12px;background:var(--gold);color:var(--ink);box-shadow:0 4px 16px rgba(236,185,28,.22)}
-.hero-meta .hero-meta-start b{color:var(--ink);font-size:32px}
+.hero-meta .hero-meta-start{gap:8px;padding:7px 12px;background:var(--gold);color:var(--ink);border-color:var(--gold);box-shadow:0 5px 18px rgba(236,185,28,.3)}
+.hero-meta .hero-meta-start>span{font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.hero-meta .hero-meta-start b{color:var(--ink);font-size:27px;white-space:nowrap}
 .hero-meta-location{color:#fff;font-size:12px;letter-spacing:.09em}
-.hero-meta-fee{color:var(--gold-light);font-size:12px}
-@media(max-width:700px){.hero-meta{margin-top:30px;gap:9px 12px;font-size:10px;letter-spacing:.06em}.hero-meta-date b{font-size:32px}.hero-meta .hero-meta-start{padding:6px 8px}.hero-meta .hero-meta-start b{font-size:27px}.hero-meta-location{flex-basis:100%}.hero-meta-fee{font-size:11px}}
+.hero-meta-fee{color:var(--gold-light);font-size:13px;white-space:nowrap}
+@media(max-width:700px){.hero-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;margin-top:30px;font-size:10px;letter-spacing:.06em}.hero-meta>span{min-height:40px;padding:6px 8px}.hero-meta-date b{font-size:32px}.hero-meta .hero-meta-start{padding:6px 8px;gap:6px}.hero-meta .hero-meta-start>span{font-size:9px}.hero-meta .hero-meta-start b{font-size:22px}.hero-meta-location{font-size:10px;line-height:1.25}.hero-meta-fee{font-size:11px}}
