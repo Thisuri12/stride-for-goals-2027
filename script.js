@@ -81,7 +81,7 @@ form.addEventListener("submit", async event => {
   const details = registrationDetails();
   if (details.distance === "10K Competitive Run" && details.age < 16) {
     statusBox.classList.add("error");
-    statusBox.textContent = "The 10K competitive category is for runners aged 16 and over. Please choose the 2K or 5K instead.";
+    statusBox.textContent = "The 10 KM competitive category is for runners aged 16 and over. Please choose the 2 KM or 5 KM instead.";
     return;
   }
   if (details.age < 18 && !details.guardianConsent) {
