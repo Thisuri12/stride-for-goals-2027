@@ -176,3 +176,27 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 .payment-panel .payment-summary-total{margin:8px -15px 0;padding:11px 15px}
 .email-hint{font-size:9px!important;color:#73777d!important}
 @media(max-width:700px){.payment-panel .payment-summary{padding-inline:12px}.payment-panel .payment-summary-total{margin-inline:-12px;padding-inline:12px}}
+
+/* Entry pricing cards for individual runners and group packs */
+.entry-packages{margin-top:45px}
+.package-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:20px}
+.package-kicker{color:var(--gold-light);font:700 9px/1.4 var(--sans);letter-spacing:.16em}
+.package-heading h3{margin:6px 0 0;color:var(--cream);font:800 clamp(27px,3.4vw,42px)/1 var(--display);letter-spacing:.02em}
+.package-heading>p{max-width:390px;margin:0;color:#b8c0ce;font:400 11px/1.7 var(--sans)}
+.package-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.package-card{display:flex;flex-direction:column;min-width:0;padding:21px 20px 17px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.package-featured{border-color:rgba(236,185,28,.8);background:linear-gradient(145deg,rgba(236,185,28,.12),rgba(255,255,255,.02))}
+.package-label{color:var(--gold-light);font:700 8px/1.4 var(--sans);letter-spacing:.14em}
+.package-card h4{margin:17px 0 5px;color:var(--cream);font:700 22px/1.1 var(--display);letter-spacing:.03em}
+.package-price{margin:0 0 14px;color:var(--gold);font:800 clamp(27px,3vw,36px)/1 var(--display);white-space:nowrap}
+.package-price small{color:#c3c8d2;font:500 10px/1.4 var(--sans);letter-spacing:0}
+.package-card ul{display:grid;gap:8px;margin:0 0 20px;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.13);list-style:none}
+.package-card li{position:relative;padding-left:16px;color:#d8dce4;font:400 10px/1.55 var(--sans)}
+.package-card li::before{position:absolute;left:0;color:var(--gold);content:"✓";font-weight:800}
+.package-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding:11px 0 0;border-top:1px solid rgba(255,255,255,.13);color:var(--gold-light);font:700 9px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.package-cta span{font-size:16px;transition:transform .2s}
+.package-cta:hover span{transform:translate(2px,-2px)}
+.package-note{margin:13px 0 0;color:#9ea7b6;font:400 9px/1.6 var(--sans)}
+.race-note::before{content:none}
+.distance-card b span{font-size:9px;letter-spacing:0}
+@media(max-width:700px){.entry-packages{margin-top:34px}.package-heading{display:block;margin-bottom:16px}.package-heading>p{margin-top:10px}.package-grid{grid-template-columns:1fr;gap:9px}.package-card{padding:17px 15px}.package-card h4{margin-top:12px}.package-price{font-size:32px}.package-card ul{gap:7px}.package-card li{font-size:10px}}
