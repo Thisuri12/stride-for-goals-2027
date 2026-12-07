@@ -200,3 +200,30 @@ body{font-family:var(--display);font-size:16px}.hero-description,.intro-copy,.in
 .race-note::before{content:none}
 .distance-card b span{font-size:9px;letter-spacing:0}
 @media(max-width:700px){.entry-packages{margin-top:34px}.package-heading{display:block;margin-bottom:16px}.package-heading>p{margin-top:10px}.package-grid{grid-template-columns:1fr;gap:9px}.package-card{padding:17px 15px}.package-card h4{margin-top:12px}.package-price{font-size:32px}.package-card ul{gap:7px}.package-card li{font-size:10px}}
+
+/* Package selection and group roster fields */
+.package-select{border:0;padding:0;margin:20px 0 18px}
+.package-select legend{padding:0;margin-bottom:9px;font-size:8px;letter-spacing:.13em;font-weight:700;color:#353f50}
+.package-select legend i{font-style:normal;color:#b48a11}
+.package-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.package-options>label{position:relative;display:block;cursor:pointer}
+.package-options input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.package-options>label>span{display:flex;min-height:68px;height:100%;flex-direction:column;justify-content:center;gap:4px;padding:11px;border:1px solid #dad7ce;background:#fffefa;transition:all .18s}
+.package-options b{font:700 15px/1.1 var(--display);color:var(--ink)}
+.package-options small{font:500 8px/1.45 var(--sans);color:#626873}
+.package-options input:checked+span{border-color:#c09000;background:#fff6d4;box-shadow:inset 0 0 0 1px #c09000}
+.package-options input:focus-visible+span{outline:2px solid #1d3c78;outline-offset:2px}
+.group-runners{min-width:0;border:0;padding:0;margin:4px 0 2px}
+.group-runners>legend{padding:0;margin-bottom:5px;font-size:8px;letter-spacing:.13em;font-weight:700;color:#353f50}
+.group-runners-note{margin:0 0 12px;color:#73777d;font:400 9px/1.55 var(--sans)}
+.group-runner-card{padding:14px;margin:0 0 9px;border:1px solid #dedbd2;background:#f5f2ea}
+.group-runner-card h4{margin:0 0 10px;color:#8b6b13;font:700 14px/1.2 var(--display);letter-spacing:.05em}
+.group-runner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.group-runner-grid .field{min-width:0}
+.group-runner-grid .field input,.group-runner-grid .field select{width:100%;min-width:0;height:41px;padding:0 10px;border:1px solid #dad7ce;background:#fffefa;color:var(--ink);font:400 11px var(--sans)}
+.runner-guardian-row{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;color:#5d6269;font:400 9px/1.5 var(--sans)}
+.runner-guardian-row input{margin:2px 0 0;accent-color:#b5880b}
+@media(max-width:700px){.package-options{grid-template-columns:1fr;gap:6px}.package-options>label>span{min-height:56px;padding:9px 11px}.group-runner-card{padding:11px}.group-runner-grid{grid-template-columns:1fr;gap:8px}}
+
+.package-select[hidden],.group-runners[hidden],.package-runner-note[hidden],.club-member-row[hidden],.club-code-row[hidden]{display:none!important}
+.package-runner-note{margin:0 0 12px;color:#73777d;font:400 9px/1.55 var(--sans)}

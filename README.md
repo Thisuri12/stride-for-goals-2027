@@ -1,49 +1,41 @@
 # Stride for Goals 2027
 
-Responsive event website and registration page for the Leo Club of Colombo Millennium community marathon.
+Responsive event site and registration form for the Leo Club of Colombo Millennium community marathon.
 
-## Event details used
+## Event and entry packages
 
-- Sunday, 17 January 2027
-- Youth Centre, Colombo 07 (Wijerama Mawatha)
-- 2K family fun run, 5K community run, and 10K competitive run
-- Entry fee: LKR 2,000 per person
-- The 10K is for participants aged 16 and over; awards are described in the proposal
-- Event schedule is shown as tentative, as specified in the proposal
+- Sunday, 17 January 2027, Youth Centre, Colombo 07 (Wijerama Mawatha)
+- 2 KM Family Fun Run, 5 KM Community Run, and 10 KM Competitive Run (ages 16+)
+- Individual entry: LKR 2,500 for one runner
+- Squad Pack: LKR 12,500 for 6 runners (5 paid + 1 free)
+- Club Pack: LKR 25,000 for 12 runners (10 paid + 2 free)
+- Every runner receives an official race BIB, finisher medal, e-certificate, and prize eligibility
+- Valid individual club and sponsor codes reduce the individual entry fee by 20% to LKR 2,000
 - Contact: strideforgoals@gmail.com
+
+## Registration flow
+
+The form lets a participant choose Individual, Squad Pack, or Club Pack. Group coordinators enter the contact, emergency contact, age, and distance for every runner and upload one payment receipt for the package. Each runner needs a unique email address; the system assigns each runner a separate BIB and emails each runner their own confirmation QR code. A group receipt is stored once and linked to all registrations in that package.
+
+The Vercel API validates the package, runner details, entry fee, and receipt before sending the registration to Google Apps Script. Apps Script uses a lock while checking email uniqueness and allocating consecutive BIBs, then writes one row per runner to the private Google Sheet. It saves the receipt to the organizer's private Drive folder and sends the confirmation emails.
 
 ## Deploy the site
 
-This is a static site with one small serverless registration endpoint. No framework or build command is needed.
+This is a static site with one serverless registration endpoint. It needs no build command; use `.` as the output directory in Vercel.
 
-1. Put this folder in a GitHub repository.
-2. Import the repository in Vercel and deploy it as a static project. Leave the build command blank and use `.` as the output directory.
-3. The site can render immediately. Set up the Google Sheet receiver below before accepting online registrations.
+Required Vercel environment variables:
 
-Vercel's free Hobby plan is intended for personal and non-commercial use. This is a charity/community event; confirm the event website fits the current Hobby-plan terms before publishing. The free plan includes usage caps, so a larger audience may need another plan or host. See [Vercel Hobby](https://vercel.com/docs/plans/hobby) and [Vercel pricing](https://vercel.com/pricing).
+- `REGISTRATION_SHEET_WEBHOOK` — the deployed Apps Script web app URL ending in `/exec`
+- `REGISTRATION_TOKEN` — the same private token configured in Apps Script
 
-## Enable online registration storage (free)
+After changing `google-apps-script.gs`, paste the updated source into the organizer's Apps Script project, save, and deploy a new web app version. The Vercel API must use that deployment URL and the matching token. Do not publish the token. Limit the spreadsheet and receipt folder to the organizing team.
 
-The registration API forwards only the submitted registration fields to a Google Apps Script web app. The Apps Script app appends them to a private Google Sheet. It does not collect or store payment details.
-
-1. Create a Google Sheet for event registrations.
-2. In the sheet, choose **Extensions → Apps Script**, then paste the contents of `google-apps-script.gs` and save.
-3. In Apps Script **Project Settings → Script properties**, add:
-   - `SPREADSHEET_ID` — the ID from the Google Sheet URL (between `/d/` and `/edit`).
-   - `REGISTRATION_TOKEN` — a long, random secret string. Use a different token from any account password.
-4. Deploy the script as a **Web app**, executing as your account, with access set to **Anyone**. Copy the web app URL ending in `/exec`.
-5. In Vercel **Project → Settings → Environment Variables**, set:
-   - `REGISTRATION_SHEET_WEBHOOK` = the Apps Script `/exec` URL.
-   - `REGISTRATION_TOKEN` = the same secret set in Apps Script.
-6. Redeploy the project. New submissions will create a `Registrations` tab and append the entry.
-
-The Apps Script URL is publicly reachable, but the Vercel API keeps the shared token out of the browser. Do not publish the token or add it to a client-side file. Limit access to the Google Sheet to the organizing team. The sheet stores contact details and should be managed as personal data.
-
-Until both Vercel environment variables are configured, submitting the form opens a prefilled email to the event team instead of saving the details online. The participant must review and send that email to finish registration. Payment instructions are not included because the proposal did not provide them; the site displays only the confirmed LKR 2,000 per-person fee.
+The Apps Script source handles both single-entry and package submissions. It adds an `Entry package` column to an existing `Registrations` sheet when needed.
 
 ## Files
 
-- `index.html`, `styles.css`, `script.js` — page and client-side form
-- `api/register.js` — Vercel serverless form endpoint
-- `google-apps-script.gs` — Google Sheet receiver
-- `assets/` — the supplied Stride for Goals and Leo Club logos
+- `index.html`, `styles.css`, `script.js` — page, package selector, and client-side form
+- `api/register.js` — Vercel registration endpoint and per-runner QR generation
+- `google-apps-script.gs` — Google Sheet, Drive, BIB allocation, and email receiver
+- `runner.html` — participant QR details page
+- `assets/` — Stride for Goals and Leo Club logos

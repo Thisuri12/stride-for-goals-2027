@@ -9,7 +9,7 @@ const VALID_OFFER_CODES = ["CXRSFG", "LOSSFG", "SRSFG"];
 const REGISTRATION_HEADERS = [
   "Submitted at", "BIB", "Full name", "Email", "Phone", "Age", "Run club / team",
   "Distance", "Emergency contact name", "Emergency contact phone", "Guardian consent",
-  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID"
+  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID", "Entry package"
 ];
 
 function doPost(event) {
@@ -20,13 +20,77 @@ function doPost(event) {
     if (!expectedToken || !spreadsheetId) return respond({ ok: false, error: "not_configured" });
     const data = JSON.parse(event.postData.contents || "{}");
     if (data.token !== expectedToken) return respond({ ok: false, error: "unauthorized" });
+    if (data.action === "registerPackage") return registerPackage(data, spreadsheetId);
     if (data.action === "register") return registerRunner(data, spreadsheetId);
+    if (data.action === "sendConfirmations") return sendConfirmations(data, spreadsheetId);
     if (data.action === "sendConfirmation") return sendConfirmation(data, spreadsheetId);
     return respond({ ok: false, error: "unknown_action" });
   } catch (error) {
     console.error(error);
     return respond({ ok: false, error: "registration_failed" });
   }
+}
+
+function registerPackage(data, spreadsheetId) {
+  const packages = { individual: { count: 1, fee: 2500 }, squad: { count: 6, fee: 12500 }, club: { count: 12, fee: 25000 } };
+  const packageType = clean(data.packageType, 20), pack = packages[packageType];
+  const requestId = clean(data.requestId, 80), input = Array.isArray(data.runners) ? data.runners : [];
+  if (!pack || input.length !== pack.count) return respond({ ok: false, error: "invalid_package" });
+  if (!/^[a-f0-9-]{36}$/i.test(requestId) || data.consent !== true) return respond({ ok: false, error: "invalid_registration" });
+  const groupTeam = clean(data.team, 100);
+  const runners = input.map(function (item) { return {
+    name: clean(item.name, 100), email: clean(item.email, 254).toLowerCase(), phone: clean(item.phone, 30),
+    emergencyName: clean(item.emergencyName, 100), emergencyPhone: clean(item.emergencyPhone, 30), age: Number(item.age),
+    team: clean(item.team, 100) || groupTeam, distance: clean(item.distance, 40), guardianConsent: item.guardianConsent === true
+  }; });
+  const distances = ["2K Fun Run", "5K Community Run", "10K Competitive Run"];
+  if (runners.some(function (r) { return !r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email) || r.phone.length < 7 || !r.emergencyName || r.emergencyPhone.length < 7 || !Number.isInteger(r.age) || r.age < 1 || r.age > 110 || distances.indexOf(r.distance) < 0; })) return respond({ ok: false, error: "invalid_registration" });
+  if (runners.some(function (r) { return r.distance === "10K Competitive Run" && r.age < 16; })) return respond({ ok: false, error: "age_requirement" });
+  if (runners.some(function (r) { return r.age < 18 && !r.guardianConsent; })) return respond({ ok: false, error: "guardian_consent_required" });
+  const emails = runners.map(function (r) { return r.email; });
+  if (emails.some(function (email, index) { return emails.indexOf(email) !== index; })) return respond({ ok: false, error: "duplicate_group_email" });
+  const clubMember = data.clubMember === true;
+  const clubCode = clean(data.clubCode, 20).toUpperCase();
+  const paidSlots = packageType === "squad" ? 5 : packageType === "club" ? 10 : 1;
+  const fee = pack.fee - (clubMember ? paidSlots * 500 : 0);
+  if ((clubMember && VALID_OFFER_CODES.indexOf(clubCode) < 0) || Number(data.entryFeeLkr) !== fee) return respond({ ok: false, error: "invalid_entry_fee" });
+  const proof = data.paymentProof || {}, allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+  if (allowedTypes.indexOf(proof.mimeType) < 0 || typeof proof.base64 !== "string" || proof.base64.length > 2800000) return respond({ ok: false, error: "invalid_payment_receipt" });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sheet = getRegistrationSheet(spreadsheetId);
+    const requestColumn = REGISTRATION_HEADERS.indexOf("Request ID") + 1, emailColumn = REGISTRATION_HEADERS.indexOf("Email") + 1, lastRow = sheet.getLastRow();
+    const keys = runners.map(function (_, i) { return requestId + "-" + (i + 1); });
+    if (lastRow > 1) {
+      const oldIds = sheet.getRange(2, requestColumn, lastRow - 1, 1).getDisplayValues().map(function (r) { return String(r[0]); });
+      const rowsFound = keys.map(function (key) { const i = oldIds.indexOf(key); return i < 0 ? 0 : i + 2; });
+      if (rowsFound.every(function (row) { return row > 0; })) return respond({ ok: true, entries: rowsFound.map(function (row) { return { bibNumber: Number(sheet.getRange(row, 2).getValue()), rowNumber: row }; }) });
+      if (rowsFound.some(function (row) { return row > 0; })) return respond({ ok: false, error: "registration_failed" });
+      const oldEmails = sheet.getRange(2, emailColumn, lastRow - 1, 1).getDisplayValues().map(function (r) { return String(r[0]).trim().toLowerCase(); });
+      if (emails.some(function (email) { return oldEmails.indexOf(email) >= 0; })) return respond({ ok: false, error: "email_already_registered" });
+    }
+    const bytes = Utilities.base64Decode(proof.base64);
+    if (!bytes.length || bytes.length > 2097152) return respond({ ok: false, error: "invalid_payment_receipt" });
+    const safeName = clean(proof.fileName, 120).replace(/[\\/:*?"<>|]/g, "_") || "payment-receipt";
+    const blob = Utilities.newBlob(bytes, proof.mimeType, requestId + "-" + safeName);
+    const folderId = PropertiesService.getScriptProperties().getProperty("RECEIPT_FOLDER_ID");
+    const receipt = folderId ? DriveApp.getFolderById(folderId).createFile(blob) : DriveApp.createFile(blob);
+    const firstBib = Math.max(FIRST_BIB_NUMBER, Number(PropertiesService.getScriptProperties().getProperty("NEXT_BIB_NUMBER")) || FIRST_BIB_NUMBER);
+    const firstName = runners[0].name.split(/\s+/)[0].replace(/[^A-Za-z0-9_-]/g, "") || "Runner";
+    const ext = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[proof.mimeType] || "file";
+    receipt.setName("BIB-" + firstBib + "-" + firstName + (runners.length > 1 ? "-group" : "") + "." + ext);
+    const firstRow = sheet.getLastRow() + 1, submittedAt = new Date();
+    const rows = runners.map(function (runner, index) {
+      const runnerFee = packageType === "individual" ? fee : (index < paidSlots ? (clubMember ? 2000 : 2500) : 0);
+      return [submittedAt, firstBib + index, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
+        safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
+        runner.age < 18 ? "Confirmed" : "Not applicable", runnerFee, clubMember ? "Yes" : "No", clubMember ? clubCode : "",
+        clubMember && (packageType === "individual" || index < paidSlots) ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType];
+    });
+    sheet.getRange(firstRow, 1, rows.length, REGISTRATION_HEADERS.length).setValues(rows);
+    PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(firstBib + runners.length));
+    return respond({ ok: true, entries: runners.map(function (r, i) { return { bibNumber: firstBib + i, rowNumber: firstRow + i, name: r.name, age: r.age, distance: r.distance, team: r.team }; }) });
+  } finally { lock.releaseLock(); }
 }
 
 function registerRunner(data, spreadsheetId) {
@@ -74,10 +138,22 @@ function registerRunner(data, spreadsheetId) {
     const row = sheet.getLastRow() + 1;
     sheet.appendRow([new Date(), bib, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
       safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
-      runner.age < 18 ? "Confirmed" : "Not applicable", fee, runner.clubMember ? "Yes" : "No", runner.clubMember ? runner.clubCode : "", runner.clubMember ? 500 : 0, receipt.getUrl(), "Pending", runner.requestId]);
+      runner.age < 18 ? "Confirmed" : "Not applicable", fee, runner.clubMember ? "Yes" : "No", runner.clubMember ? runner.clubCode : "", runner.clubMember ? 500 : 0, receipt.getUrl(), "Pending", runner.requestId, "individual"]);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(bib + 1));
     return respond({ ok: true, bibNumber: bib, rowNumber: row });
   } finally { lock.releaseLock(); }
+}
+
+function sendConfirmations(data, spreadsheetId) {
+  const registrations = Array.isArray(data.registrations) ? data.registrations : [];
+  if (!registrations.length || registrations.length > 12) return respond({ ok: false, error: "invalid_confirmation" });
+  let allSent = true;
+  for (let i = 0; i < registrations.length; i++) {
+    const item = registrations[i];
+    const result = JSON.parse(sendConfirmation({ bibNumber: item.bibNumber, rowNumber: item.rowNumber, qrPngBase64: item.qrPngBase64 }, spreadsheetId).getContent());
+    if (result.ok !== true || result.emailSent !== true) allSent = false;
+  }
+  return respond({ ok: true, emailSent: allSent });
 }
 
 function sendConfirmation(data, spreadsheetId) {
@@ -86,18 +162,23 @@ function sendConfirmation(data, spreadsheetId) {
   const sheet = getRegistrationSheet(spreadsheetId);
   if (Number(sheet.getRange(row, 2).getValue()) !== bib) return respond({ ok: false, error: "registration_not_found" });
   const recipient = String(sheet.getRange(row, 4).getValue()), name = String(sheet.getRange(row, 3).getValue()), distance = String(sheet.getRange(row, 8).getValue());
+  const packageColumn = REGISTRATION_HEADERS.indexOf("Entry package") + 1;
+  const packageType = String(sheet.getRange(row, packageColumn).getValue() || "individual");
+  const packageName = packageType === "squad" ? "Squad Pack (5 paid + 1 free)" : packageType === "club" ? "Club Pack (10 paid + 2 free)" : "Individual Entry";
+  const entryFee = Number(sheet.getRange(row, 12).getValue()) || 0;
+  const feeText = entryFee ? "LKR " + entryFee : "Included in the group package";
   if (!recipient || !name) return respond({ ok: false, error: "registration_not_found" });
   const qrBlob = Utilities.newBlob(Utilities.base64Decode(qrBase64), "image/png", "stride-for-goals-bib-" + bib + ".png");
   const safeHtmlName = name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   MailApp.sendEmail({to: recipient, subject: "Stride for Goals 2027 registration - BIB " + bib,
-    body: "Hello " + name + ",\n\nYour registration for " + distance + " is recorded. Your BIB number is " + bib + ". Your QR code is included below. Please bring it on event day for check-in.\n\nEntry fee: LKR " + sheet.getRange(row, 12).getValue() + " per person\nEvent: Sunday, 17 January 2027\n\nLeo Club of Colombo Millennium",
+    body: "Hello " + name + ",\n\nYour registration for " + distance + " is recorded under the " + packageName + ". Your BIB number is " + bib + ". Your QR code is included below. Please bring it on event day for check-in.\n\nEntry fee: " + feeText + "\nEvent: Sunday, 17 January 2027\n\nLeo Club of Colombo Millennium",
     htmlBody: '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f1efe8;padding:24px 10px;font-family:Arial,sans-serif;color:#111a30;">' +
     '<tr><td align="center"><table role="presentation" width="620" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:620px;background:#fffdf7;border:1px solid #ddd8ca;">' +
     '<tr><td style="height:6px;background:#efb916;font-size:0;line-height:6px;">&nbsp;</td></tr>' +
     '<tr><td style="padding:20px 26px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td width="78"><img src="https://stride-for-goals-2027.vercel.app/assets/stride-for-goals-logo.png" alt="Stride for Goals" width="72" height="72" style="display:block;border:0;"></td><td style="padding-left:14px;"><span style="font-size:18px;font-weight:800;letter-spacing:1px;color:#111a30;">STRIDE FOR GOALS</span><br><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#6c7280;">2027 COMMUNITY MARATHON</span></td><td width="60" align="right"><img src="https://stride-for-goals-2027.vercel.app/assets/leo-club-logo.png" alt="Leo Club of Colombo Millennium" width="58" height="58" style="display:block;border:0;"></td></tr></table></td></tr>' +
     '<tr><td style="background:#111a30;padding:28px 30px 30px;"><p style="margin:0 0 10px;color:#efb916;font-size:11px;font-weight:bold;letter-spacing:2px;">REGISTRATION CONFIRMED</p><h1 style="margin:0;color:#fffdf7;font-size:30px;line-height:1.1;letter-spacing:1px;">YOU ARE ON THE LIST</h1><p style="margin:15px 0 0;color:#e9e7e1;font-size:15px;line-height:1.6;">Hi ' + safeHtmlName + ', your registration is confirmed. We are looking forward to seeing you at the start line.</p></td></tr>' +
     '<tr><td style="padding:24px 30px 10px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="background:#efb916;padding:16px 20px;border-radius:4px;"><span style="font-size:10px;font-weight:bold;letter-spacing:2px;color:#111a30;">YOUR BIB NUMBER</span><br><strong style="display:block;margin-top:4px;font-size:38px;line-height:1;color:#111a30;">' + bib + '</strong></td></tr></table></td></tr>' +
-    '<tr><td style="padding:8px 30px 18px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e1ddcf;"><tr><td style="padding:14px 16px;border-bottom:1px solid #e1ddcf;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">RACE DISTANCE</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">' + distance + '</strong></td><td style="padding:14px 16px;border-bottom:1px solid #e1ddcf;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">RACE DAY</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">17 JANUARY 2027</strong></td></tr><tr><td colspan="2" style="padding:14px 16px;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">ENTRY FEE PAID</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">LKR ' + sheet.getRange(row, 12).getValue() + '</strong></td></tr></table></td></tr>' +
+    '<tr><td style="padding:8px 30px 18px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e1ddcf;"><tr><td colspan="2" style="padding:12px 16px;border-bottom:1px solid #e1ddcf;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">ENTRY PACKAGE</span><br><strong style="display:block;margin-top:5px;font-size:15px;color:#111a30;">' + packageName + '</strong></td></tr><tr><td style="padding:14px 16px;border-bottom:1px solid #e1ddcf;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">RACE DISTANCE</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">' + distance + '</strong></td><td style="padding:14px 16px;border-bottom:1px solid #e1ddcf;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">RACE DAY</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">17 JANUARY 2027</strong></td></tr><tr><td colspan="2" style="padding:14px 16px;"><span style="font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#777d88;">ENTRY FEE PAID</span><br><strong style="display:block;margin-top:5px;font-size:16px;color:#111a30;">' + feeText + '</strong></td></tr></table></td></tr>' +
     '<tr><td align="center" style="padding:12px 30px 28px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="background:#ffffff;border:1px solid #ddd8ca;"><tr><td align="center" style="padding:18px 24px;"><p style="margin:0 0 12px;font-size:11px;font-weight:bold;letter-spacing:2px;color:#111a30;">YOUR CHECK-IN QR CODE</p><img src="cid:confirmationQr" alt="Check-in QR code for BIB ' + bib + '" width="220" height="220" style="display:block;border:0;width:220px;height:220px;"><p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#555d6b;">Save this email and show the QR code at event check-in.</p></td></tr></table></td></tr>' +
     '<tr><td style="background:#111a30;padding:18px 26px;text-align:center;"><p style="margin:0 0 7px;color:#fffdf7;font-size:12px;">Questions? <a href="mailto:strideforgoals@gmail.com" style="color:#efb916;text-decoration:none;">strideforgoals@gmail.com</a></p><p style="margin:0;color:#c6c9d0;font-size:9px;letter-spacing:1px;">LEO CLUB OF COLOMBO MILLENNIUM &middot; LEO DISTRICT 306 D1</p></td></tr>' +
     '</table></td></tr></table>', inlineImages: {confirmationQr: qrBlob}, name: "Stride for Goals 2027"});
@@ -112,6 +193,15 @@ function getRegistrationSheet(spreadsheetId) {
   if (sheet.getLastRow() <= 1) {
     sheet.getRange(1, 1, 1, REGISTRATION_HEADERS.length).setValues([REGISTRATION_HEADERS]);
     sheet.setFrozenRows(1);
+  } else {
+    let currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+    REGISTRATION_HEADERS.forEach(function (header) {
+      if (currentHeaders.indexOf(header) < 0) {
+        const column = header === "Entry package" ? REGISTRATION_HEADERS.length : sheet.getLastColumn() + 1;
+        sheet.getRange(1, column).setValue(header);
+        currentHeaders[column - 1] = header;
+      }
+    });
   }
   return sheet;
 }
