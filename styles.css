@@ -227,3 +227,14 @@ body{font-family:var(--display);font-size:17.6px}.hero-description,.intro-copy,.
 
 .package-select[hidden],.group-runners[hidden],.package-runner-note[hidden],.club-member-row[hidden],.club-code-row[hidden]{display:none!important}
 .package-runner-note{margin:0 0 12px;color:#73777d;font:400 9.9px/1.55 var(--sans)}
+
+
+/* Prominent event metadata */
+.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:44px;color:var(--cream);font-size:13px;font-weight:700;letter-spacing:.1em}
+.hero-meta>span{display:flex;align-items:center;gap:7px;line-height:1.2}
+.hero-meta b{font:700 38px/1 var(--display);color:var(--gold);margin:0}
+.hero-meta .hero-meta-start{padding:8px 12px;background:var(--gold);color:var(--ink);box-shadow:0 4px 16px rgba(236,185,28,.22)}
+.hero-meta .hero-meta-start b{color:var(--ink);font-size:32px}
+.hero-meta-location{color:#fff;font-size:12px;letter-spacing:.09em}
+.hero-meta-fee{color:var(--gold-light);font-size:12px}
+@media(max-width:700px){.hero-meta{margin-top:30px;gap:9px 12px;font-size:10px;letter-spacing:.06em}.hero-meta-date b{font-size:32px}.hero-meta .hero-meta-start{padding:6px 8px}.hero-meta .hero-meta-start b{font-size:27px}.hero-meta-location{flex-basis:100%}.hero-meta-fee{font-size:11px}}
