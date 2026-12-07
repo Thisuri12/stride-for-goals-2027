@@ -30,10 +30,10 @@ module.exports = async function register(req, res) {
   if (runners.some(runner => runner.distance === "10K Competitive Run" && runner.age < 16)) return res.status(400).json({ ok: false, message: "The 10K competitive category is for runners aged 16 and over." });
   if (runners.some(runner => runner.age < 18 && !runner.guardianConsent)) return res.status(400).json({ ok: false, message: "Please confirm parent or guardian consent for every runner under 18." });
 
-  const clubMember = data.clubMember === true;
+  const clubMember = packageType === "individual" && data.clubMember === true;
   const clubCode = clean(data.clubCode, 20).toUpperCase();
-  const paidSlots = packageType === "squad" ? 5 : packageType === "club" ? 10 : 1;
-  const fee = packageInfo.fee - (clubMember ? paidSlots * 500 : 0);
+  if (packageType !== "individual" && (data.clubMember === true || clubCode)) return res.status(400).json({ ok: false, message: "Club and sponsor offer codes are available for individual entries only." });
+  const fee = packageInfo.fee - (clubMember ? 500 : 0);
   if ((clubMember && !VALID_OFFER_CODES.has(clubCode)) || Number(data.entryFeeLkr) !== fee) return res.status(400).json({ ok: false, message: "The membership offer or package amount could not be verified. Check the code and amount, then try again." });
 
   const proof = data.paymentProof;

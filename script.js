@@ -82,16 +82,19 @@ function renderGroupRunners(count) {
 function updateClubDiscount() {
   const pack = selectedPackage();
   const group = pack.count > 1;
-  const enabled = memberToggle.checked;
+  if (group) {
+    memberToggle.checked = false;
+    clubCodeInput.value = "";
+  }
+  const enabled = !group && memberToggle.checked;
   const codeRow = document.querySelector("#club-code-row");
   const memberRow = memberToggle.closest(".club-member-row");
-  memberRow.hidden = false;
-  codeRow.hidden = false;
+  memberRow.hidden = group;
+  codeRow.hidden = group;
   codeRow.classList.toggle("visible", enabled);
   clubCodeInput.required = enabled;
   const discounted = enabled && validOfferCodes.has(clubCodeInput.value.trim().toUpperCase());
-  const paidSlots = pack.key === "squad" ? 5 : pack.key === "club" ? 10 : 1;
-  const savings = discounted ? paidSlots * 500 : 0;
+  const savings = discounted ? 500 : 0;
   const amount = pack.amount - savings;
   const baseLabel = document.querySelector("#summary-base-label");
   const baseAmount = document.querySelector("#summary-base");
@@ -99,9 +102,7 @@ function updateClubDiscount() {
   baseAmount.textContent = formatLkr(group ? pack.amount : 2500);
   document.querySelector("#summary-total").textContent = formatLkr(amount);
   document.querySelector("#summary-discount-row").hidden = !discounted;
-  document.querySelector("#summary-discount-row span").textContent = discounted && group
-    ? `20% club offer · ${paidSlots} paid runners`
-    : "20% club offer · you save";
+  document.querySelector("#summary-discount-row span").textContent = "20% club offer · you save";
   document.querySelector("#summary-savings").textContent = "− LKR " + savings.toLocaleString("en-LK");
   return { discounted, amount };
 }
@@ -117,7 +118,7 @@ function updatePackageSelection() {
     : "ENTRY FEE · LKR 2,500 PER PERSON";
   document.querySelector(".form-footer > p").textContent = group
     ? `${pack.label}: ${formatLkr(pack.amount)} for ${pack.count} runners. One receipt covers the full package.`
-    : "Entry fee: LKR 2,500 per person. The total updates when a valid discount is applied.";
+    : "Entry fee: LKR 2,500 per person. A valid club or sponsor code reduces individual entry by 20%.";
   updateClubDiscount();
 }
 function readFileAsBase64(file) {
@@ -236,8 +237,8 @@ form.addEventListener("submit", async event => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...details, requestId: crypto.randomUUID(), packageType: pack.key, runners,
-        clubMember: memberToggle.checked,
-        clubCode: clubCodeInput.value.trim().toUpperCase(),
+        clubMember: pack.key === "individual" && memberToggle.checked,
+        clubCode: pack.key === "individual" ? clubCodeInput.value.trim().toUpperCase() : "",
         entryFeeLkr: discount.amount,
         paymentProof: { fileName: proof.name, mimeType: proof.type, base64: await readFileAsBase64(proof) }
       })

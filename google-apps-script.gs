@@ -49,10 +49,10 @@ function registerPackage(data, spreadsheetId) {
   if (runners.some(function (r) { return r.age < 18 && !r.guardianConsent; })) return respond({ ok: false, error: "guardian_consent_required" });
   const emails = runners.map(function (r) { return r.email; });
   if (emails.some(function (email, index) { return emails.indexOf(email) !== index; })) return respond({ ok: false, error: "duplicate_group_email" });
-  const clubMember = data.clubMember === true;
+  const clubMember = packageType === "individual" && data.clubMember === true;
   const clubCode = clean(data.clubCode, 20).toUpperCase();
-  const paidSlots = packageType === "squad" ? 5 : packageType === "club" ? 10 : 1;
-  const fee = pack.fee - (clubMember ? paidSlots * 500 : 0);
+  if (packageType !== "individual" && (data.clubMember === true || clubCode)) return respond({ ok: false, error: "invalid_entry_fee" });
+  const fee = pack.fee - (clubMember ? 500 : 0);
   if ((clubMember && VALID_OFFER_CODES.indexOf(clubCode) < 0) || Number(data.entryFeeLkr) !== fee) return respond({ ok: false, error: "invalid_entry_fee" });
   const proof = data.paymentProof || {}, allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
   if (allowedTypes.indexOf(proof.mimeType) < 0 || typeof proof.base64 !== "string" || proof.base64.length > 2800000) return respond({ ok: false, error: "invalid_payment_receipt" });
@@ -81,12 +81,12 @@ function registerPackage(data, spreadsheetId) {
     receipt.setName("BIB-" + firstBib + "-" + firstName + (runners.length > 1 ? "-group" : "") + "." + ext);
     const firstRow = sheet.getLastRow() + 1, submittedAt = new Date();
     const rows = runners.map(function (runner, index) {
-      const runnerFee = packageType === "individual" ? fee : (index < paidSlots ? (clubMember ? 2000 : 2500) : 0);
-      const slotType = packageType === "individual" || index < paidSlots ? "Paid" : "Complimentary";
+      const runnerFee = packageType === "individual" ? fee : (index < (packageType === "squad" ? 5 : 10) ? 2500 : 0);
+      const slotType = packageType === "individual" || index < (packageType === "squad" ? 5 : 10) ? "Paid" : "Complimentary";
       return [submittedAt, firstBib + index, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
         safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
         runner.age < 18 ? "Confirmed" : "Not applicable", runnerFee, clubMember ? "Yes" : "No", clubMember ? clubCode : "",
-        clubMember && (packageType === "individual" || index < paidSlots) ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType, slotType, fee];
+        clubMember ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType, slotType, fee];
     });
     sheet.getRange(firstRow, 1, rows.length, REGISTRATION_HEADERS.length).setValues(rows);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(firstBib + runners.length));
