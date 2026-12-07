@@ -9,7 +9,7 @@ const VALID_OFFER_CODES = ["CXRSFG", "LOSSFG", "SRSFG"];
 const REGISTRATION_HEADERS = [
   "Submitted at", "BIB", "Full name", "Email", "Phone", "Age", "Run club / team",
   "Distance", "Emergency contact name", "Emergency contact phone", "Guardian consent",
-  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID", "Entry package"
+  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID", "Entry package", "Package slot", "Package total (LKR)"
 ];
 
 function doPost(event) {
@@ -82,10 +82,11 @@ function registerPackage(data, spreadsheetId) {
     const firstRow = sheet.getLastRow() + 1, submittedAt = new Date();
     const rows = runners.map(function (runner, index) {
       const runnerFee = packageType === "individual" ? fee : (index < paidSlots ? (clubMember ? 2000 : 2500) : 0);
+      const slotType = packageType === "individual" || index < paidSlots ? "Paid" : "Complimentary";
       return [submittedAt, firstBib + index, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
         safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
         runner.age < 18 ? "Confirmed" : "Not applicable", runnerFee, clubMember ? "Yes" : "No", clubMember ? clubCode : "",
-        clubMember && (packageType === "individual" || index < paidSlots) ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType];
+        clubMember && (packageType === "individual" || index < paidSlots) ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType, slotType, fee];
     });
     sheet.getRange(firstRow, 1, rows.length, REGISTRATION_HEADERS.length).setValues(rows);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(firstBib + runners.length));
@@ -197,13 +198,24 @@ function getRegistrationSheet(spreadsheetId) {
     let currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
     REGISTRATION_HEADERS.forEach(function (header) {
       if (currentHeaders.indexOf(header) < 0) {
-        const column = header === "Entry package" ? REGISTRATION_HEADERS.length : sheet.getLastColumn() + 1;
+        const column = sheet.getLastColumn() + 1;
         sheet.getRange(1, column).setValue(header);
         currentHeaders[column - 1] = header;
       }
     });
   }
   return sheet;
+}
+
+function clearRegistrationData() {
+  const properties = PropertiesService.getScriptProperties();
+  const spreadsheetId = properties.getProperty("SPREADSHEET_ID");
+  if (!spreadsheetId) throw new Error("SPREADSHEET_ID is not configured.");
+  const sheet = getRegistrationSheet(spreadsheetId);
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) sheet.getRange(2, 1, lastRow - 1, Math.max(sheet.getLastColumn(), REGISTRATION_HEADERS.length)).clearContent();
+  properties.setProperty("NEXT_BIB_NUMBER", String(FIRST_BIB_NUMBER));
+  return "Registration data cleared; next BIB is " + FIRST_BIB_NUMBER + ".";
 }
 function clean(value, limit) { return typeof value === "string" ? value.trim().slice(0, limit) : ""; }
 function safeCell(value) { const text = String(value || ""); return /^[=+@-]/.test(text) ? "'" + text : text; }

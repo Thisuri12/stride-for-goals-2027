@@ -30,7 +30,7 @@ Required Vercel environment variables:
 
 After changing `google-apps-script.gs`, paste the updated source into the organizer's Apps Script project, save, and deploy a new web app version. The Vercel API must use that deployment URL and the matching token. Do not publish the token. Limit the spreadsheet and receipt folder to the organizing team.
 
-The Apps Script source handles both single-entry and package submissions. It adds an `Entry package` column to an existing `Registrations` sheet when needed.
+The Apps Script source handles both single-entry and package submissions. It adds `Entry package`, `Package slot`, and `Package total (LKR)` columns to an existing `Registrations` sheet when needed. `clearRegistrationData` clears registration rows while retaining headers and resets the next BIB to 100.
 
 ## Files
 
