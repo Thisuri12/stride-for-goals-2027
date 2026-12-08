@@ -13,6 +13,7 @@ const groupRunnerSection = document.querySelector("#group-runners");
 const groupRunnerFields = document.querySelector("#group-runner-fields");
 const groupRunnerTitle = document.querySelector("#group-runners-title");
 const groupPrimaryDistance = form.elements.runner1Distance;
+const groupPrimaryDistanceField = document.querySelector("#group-primary-distance");
 const individualDistanceSection = document.querySelector(".distance-select");
 const validOfferCodes = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
 let groupRunnerDrafts = {};
@@ -112,8 +113,9 @@ function updatePackageSelection() {
   const pack = selectedPackage();
   const group = pack.count > 1;
   groupRunnerSection.hidden = !group;
-  groupRunnerTitle.textContent = `RUNNERS 1–${pack.count} · DETAILS FOR EACH RUNNER`;
+  groupRunnerTitle.textContent = `RUNNERS 2–${pack.count} · DETAILS FOR EACH RUNNER`;
   groupPrimaryDistance.required = group;
+  groupPrimaryDistanceField.hidden = !group;
   individualDistanceSection.hidden = group;
   individualDistanceSection.querySelectorAll('input[name="distance"]').forEach(input => { input.required = !group && input.value === "2K Fun Run"; });
   document.querySelector("#primary-runner-note").hidden = !group;

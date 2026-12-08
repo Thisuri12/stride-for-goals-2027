@@ -218,6 +218,8 @@ body{font-family:var(--display);font-size:17.6px}.hero-description,.intro-copy,.
 .group-runners-note{margin:0 0 12px;color:#73777d;font:400 9.9px/1.55 var(--sans)}
 .group-runner-card{padding:14px;margin:0 0 9px;border:1px solid #dedbd2;background:#f5f2ea}
 .group-runner-card h4{margin:0 0 10px;color:#8b6b13;font:700 15.4px/1.2 var(--display);letter-spacing:.05em}
+.primary-runner-card{min-width:0;margin:0 0 4px}
+.group-primary-distance[hidden]{display:none!important}
 .group-runner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .group-runner-grid .field{min-width:0}
 .group-runner-grid .field input,.group-runner-grid .field select{width:100%;min-width:0;height:41px;padding:0 10px;border:1px solid #dad7ce;background:#fffefa;color:var(--ink);font:400 12.1px var(--sans)}
