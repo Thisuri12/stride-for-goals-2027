@@ -32,7 +32,7 @@ function doPost(event) {
 }
 
 function registerPackage(data, spreadsheetId) {
-  const packages = { individual: { count: 1, fee: 2500 }, squad: { count: 6, fee: 12500 }, club: { count: 12, fee: 25000 } };
+  const packages = { individual: { count: 1, fee: 2500 }, squad: { count: 6, fee: 12000 }, club: { count: 12, fee: 24000 } };
   const packageType = clean(data.packageType, 20), pack = packages[packageType];
   const requestId = clean(data.requestId, 80), input = Array.isArray(data.runners) ? data.runners : [];
   if (!pack || input.length !== pack.count) return respond({ ok: false, error: "invalid_package" });

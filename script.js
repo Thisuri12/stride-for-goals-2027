@@ -19,8 +19,8 @@ const validOfferCodes = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
 let groupRunnerDrafts = {};
 const packageOptions = {
   individual: { label: "Individual", count: 1, amount: 2500 },
-  squad: { label: "Squad Pack", count: 6, amount: 12500 },
-  club: { label: "Club Pack", count: 12, amount: 25000 }
+  squad: { label: "Squad Pack", count: 6, amount: 12000 },
+  club: { label: "Club Pack", count: 12, amount: 24000 }
 };
 const distances = ["2K Fun Run", "5K Community Run", "10K Competitive Run"];
 

@@ -4,8 +4,8 @@ const DISTANCES = new Set(["2K Fun Run", "5K Community Run", "10K Competitive Ru
 const VALID_OFFER_CODES = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
 const PACKAGES = {
   individual: { count: 1, fee: 2500 },
-  squad: { count: 6, fee: 12500 },
-  club: { count: 12, fee: 25000 }
+  squad: { count: 6, fee: 12000 },
+  club: { count: 12, fee: 24000 }
 };
 const FILE_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;

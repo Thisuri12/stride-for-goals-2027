@@ -7,8 +7,8 @@ Responsive event site and registration form for the Leo Club of Colombo Millenni
 - Sunday, 17 January 2027, Youth Centre, Colombo 07 (Wijerama Mawatha)
 - 2 KM Family Fun Run, 5 KM Community Run, and 10 KM Competitive Run (ages 16+)
 - Individual entry: LKR 2,500 for one runner
-- Squad Pack: LKR 12,500 for 6 runners (5 paid + 1 free)
-- Club Pack: LKR 25,000 for 12 runners (10 paid + 2 free)
+- Squad Pack: LKR 12,000 for 6 runners (5 paid + 1 free)
+- Club Pack: LKR 24,000 for 12 runners (10 paid + 2 free)
 - Every runner receives an official race BIB, finisher medal, e-certificate, and prize eligibility
 - Valid individual club and sponsor codes reduce the individual entry fee by 20% to LKR 2,000
 - Contact: strideforgoals@gmail.com
