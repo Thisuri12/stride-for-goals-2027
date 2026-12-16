@@ -143,6 +143,9 @@ body{font-family:var(--display);font-size:17.6px}.hero-description,.intro-copy,.
 @media(max-width:700px){.whatsapp-link::before{width:38px;height:38px}}
 
 
+/* Registration notes */
+.pet-contact-note{margin:12px 0 0;color:var(--muted);font:500 12px/1.6 var(--sans)}
+.pet-contact-note a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 /* Restore the WhatsApp button border and center its mark optically */
 .whatsapp-link{border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(0,0,0,.34),0 0 0 4px rgba(37,211,102,.18)}
 .whatsapp-link::before{position:absolute;inset:0;margin:auto;transform:translate(1px,0)}

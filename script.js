@@ -15,7 +15,7 @@ const groupRunnerTitle = document.querySelector("#group-runners-title");
 const groupPrimaryDistance = form.elements.runner1Distance;
 const groupPrimaryDistanceField = document.querySelector("#group-primary-distance");
 const individualDistanceSection = document.querySelector(".distance-select");
-const validOfferCodes = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
+const validOfferCodes = new Set(["LOSSFG"]);
 let groupRunnerDrafts = {};
 const packageOptions = {
   individual: { label: "Individual", count: 1, amount: 2500 },
@@ -148,6 +148,7 @@ function registrationDetails() {
     team: String(values.get("team") || "").trim(),
     distance: String(values.get(selectedPackage().count > 1 ? "runner1Distance" : "distance") || ""),
     guardianConsent: values.get("guardianConsent") === "on",
+    healthDeclaration: values.get("healthDeclaration") === "on",
     consent: values.get("consent") === "on",
     website: String(values.get("website") || "")
   };

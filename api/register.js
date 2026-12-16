@@ -1,7 +1,7 @@
 const QRCode = require("qrcode");
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DISTANCES = new Set(["2K Fun Run", "5K Community Run", "10K Competitive Run"]);
-const VALID_OFFER_CODES = new Set(["CXRSFG", "LOSSFG", "SRSFG"]);
+const VALID_OFFER_CODES = new Set(["LOSSFG"]);
 const PACKAGES = {
   individual: { count: 1, fee: 2500 },
   squad: { count: 6, fee: 12000 },
@@ -25,6 +25,7 @@ module.exports = async function register(req, res) {
   const incomingRunners = Array.isArray(data.runners) ? data.runners : [data];
   if (!packageInfo || incomingRunners.length !== packageInfo.count) return res.status(400).json({ ok: false, message: "Select a package and enter the required details for every runner." });
   const runners = incomingRunners.map(normalizeRunner);
+  if (data.healthDeclaration !== true) return res.status(400).json({ ok: false, message: "Please confirm that every runner is in suitable health and understands their selected distance." });
   if (!/^[a-f0-9-]{36}$/i.test(requestId) || runners.some(runner => !validRunner(runner, data.consent === true))) return res.status(400).json({ ok: false, message: "Some runner details are missing or invalid. Please check every runner and try again." });
   if (new Set(runners.map(runner => runner.email)).size !== runners.length) return res.status(400).json({ ok: false, message: "Each runner needs a different email address so we can send their BIB and QR code." });
   if (runners.some(runner => runner.distance === "10K Competitive Run" && runner.age < 16)) return res.status(400).json({ ok: false, message: "The 10K competitive category is for runners aged 16 and over." });
@@ -47,7 +48,7 @@ module.exports = async function register(req, res) {
   try {
     const stored = await callSheet(endpoint, {
       action: "registerPackage", token, requestId, packageType,
-      consent: data.consent === true, clubMember, clubCode,
+      consent: data.consent === true, healthDeclaration: data.healthDeclaration === true, clubMember, clubCode,
       entryFeeLkr: fee, team: clean(data.team, 100),
       paymentProof: { fileName: clean(proof.fileName, 150), mimeType: proof.mimeType, base64: proof.base64 },
       runners

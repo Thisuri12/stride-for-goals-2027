@@ -5,11 +5,11 @@
  */
 const ENTRY_FEE_LKR = 2500;
 const FIRST_BIB_NUMBER = 100;
-const VALID_OFFER_CODES = ["CXRSFG", "LOSSFG", "SRSFG"];
+const VALID_OFFER_CODES = ["LOSSFG"];
 const REGISTRATION_HEADERS = [
   "Submitted at", "BIB", "Full name", "Email", "Phone", "Age", "Run club / team",
   "Distance", "Emergency contact name", "Emergency contact phone", "Guardian consent",
-  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID", "Entry package", "Package slot", "Package total (LKR)"
+  "Entry fee (LKR)", "Club member", "Membership code", "Discount (LKR)", "Payment receipt (private Drive file)", "QR email status", "Request ID", "Entry package", "Package slot", "Package total (LKR)", "Health and distance declaration"
 ];
 
 function doPost(event) {
@@ -36,7 +36,7 @@ function registerPackage(data, spreadsheetId) {
   const packageType = clean(data.packageType, 20), pack = packages[packageType];
   const requestId = clean(data.requestId, 80), input = Array.isArray(data.runners) ? data.runners : [];
   if (!pack || input.length !== pack.count) return respond({ ok: false, error: "invalid_package" });
-  if (!/^[a-f0-9-]{36}$/i.test(requestId) || data.consent !== true) return respond({ ok: false, error: "invalid_registration" });
+  if (!/^[a-f0-9-]{36}$/i.test(requestId) || data.consent !== true || data.healthDeclaration !== true) return respond({ ok: false, error: "invalid_registration" });
   const groupTeam = clean(data.team, 100);
   const runners = input.map(function (item) { return {
     name: clean(item.name, 100), email: clean(item.email, 254).toLowerCase(), phone: clean(item.phone, 30),
@@ -86,7 +86,7 @@ function registerPackage(data, spreadsheetId) {
       return [submittedAt, firstBib + index, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
         safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
         runner.age < 18 ? "Confirmed" : "Not applicable", runnerFee, clubMember ? "Yes" : "No", clubMember ? clubCode : "",
-        clubMember ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType, slotType, fee];
+        clubMember ? 500 : 0, receipt.getUrl(), "Pending", keys[index], packageType, slotType, fee, "Confirmed"];
     });
     sheet.getRange(firstRow, 1, rows.length, REGISTRATION_HEADERS.length).setValues(rows);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(firstBib + runners.length));
@@ -99,10 +99,10 @@ function registerRunner(data, spreadsheetId) {
     requestId: clean(data.requestId, 80), name: clean(data.name, 100), email: clean(data.email, 254).toLowerCase(),
     phone: clean(data.phone, 30), emergencyName: clean(data.emergencyName, 100), emergencyPhone: clean(data.emergencyPhone, 30),
     age: Number(data.age), team: clean(data.team, 100), distance: clean(data.distance, 40),
-    guardianConsent: data.guardianConsent === true, consent: data.consent === true, clubMember: data.clubMember === true, clubCode: clean(data.clubCode, 20).toUpperCase()
+    guardianConsent: data.guardianConsent === true, consent: data.consent === true, healthDeclaration: data.healthDeclaration === true, clubMember: data.clubMember === true, clubCode: clean(data.clubCode, 20).toUpperCase()
   };
   const distances = ["2K Fun Run", "5K Community Run", "10K Competitive Run"];
-  if (!/^[a-f0-9-]{36}$/i.test(runner.requestId) || !runner.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(runner.email) || runner.phone.length < 7 || !runner.emergencyName || runner.emergencyPhone.length < 7 || !Number.isInteger(runner.age) || runner.age < 1 || runner.age > 110 || distances.indexOf(runner.distance) < 0 || runner.consent !== true) return respond({ ok: false, error: "invalid_registration" });
+  if (!/^[a-f0-9-]{36}$/i.test(runner.requestId) || !runner.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(runner.email) || runner.phone.length < 7 || !runner.emergencyName || runner.emergencyPhone.length < 7 || !Number.isInteger(runner.age) || runner.age < 1 || runner.age > 110 || distances.indexOf(runner.distance) < 0 || runner.consent !== true || runner.healthDeclaration !== true) return respond({ ok: false, error: "invalid_registration" });
   if (runner.distance === "10K Competitive Run" && runner.age < 16) return respond({ ok: false, error: "age_requirement" });
   if (runner.age < 18 && runner.guardianConsent !== true) return respond({ ok: false, error: "guardian_consent_required" });
   const fee = runner.clubMember ? 2000 : ENTRY_FEE_LKR;
@@ -139,7 +139,7 @@ function registerRunner(data, spreadsheetId) {
     const row = sheet.getLastRow() + 1;
     sheet.appendRow([new Date(), bib, safeCell(runner.name), safeCell(runner.email), safeCell(runner.phone), runner.age,
       safeCell(runner.team), safeCell(runner.distance), safeCell(runner.emergencyName), safeCell(runner.emergencyPhone),
-      runner.age < 18 ? "Confirmed" : "Not applicable", fee, runner.clubMember ? "Yes" : "No", runner.clubMember ? runner.clubCode : "", runner.clubMember ? 500 : 0, receipt.getUrl(), "Pending", runner.requestId, "individual"]);
+      runner.age < 18 ? "Confirmed" : "Not applicable", fee, runner.clubMember ? "Yes" : "No", runner.clubMember ? runner.clubCode : "", runner.clubMember ? 500 : 0, receipt.getUrl(), "Pending", runner.requestId, "individual", "Paid", fee, "Confirmed"]);
     PropertiesService.getScriptProperties().setProperty("NEXT_BIB_NUMBER", String(bib + 1));
     return respond({ ok: true, bibNumber: bib, rowNumber: row });
   } finally { lock.releaseLock(); }
