@@ -15,7 +15,7 @@ const groupRunnerTitle = document.querySelector("#group-runners-title");
 const groupPrimaryDistance = form.elements.runner1Distance;
 const groupPrimaryDistanceField = document.querySelector("#group-primary-distance");
 const individualDistanceSection = document.querySelector(".distance-select");
-const validOfferCodes = new Set(["LOSSFG"]);
+const validOfferCodes = new Set(["LOSSFG", "CXR20"]);
 let groupRunnerDrafts = {};
 const packageOptions = {
   individual: { label: "Individual", count: 1, amount: 2500 },
@@ -262,7 +262,7 @@ form.addEventListener("submit", async event => {
     }
     if (response.ok && result.ok) {
       const bibNumbers = Array.isArray(result.bibNumbers) ? result.bibNumbers : [result.bibNumber];
-      const bibText = bibNumbers.length > 1 ? `BIB numbers ${bibNumbers[0]}–${bibNumbers[bibNumbers.length - 1]}` : `BIB number ${bibNumbers[0]}`;
+      const bibText = bibNumbers.length > 1 ? `BIB numbers ${bibNumbers.join(", ")}` : `BIB number ${bibNumbers[0]}`;
       form.reset();
       groupRunnerDrafts = {};
       updateGuardianField();
