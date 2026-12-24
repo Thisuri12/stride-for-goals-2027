@@ -15,7 +15,7 @@ const groupRunnerTitle = document.querySelector("#group-runners-title");
 const groupPrimaryDistance = form.elements.runner1Distance;
 const groupPrimaryDistanceField = document.querySelector("#group-primary-distance");
 const individualDistanceSection = document.querySelector(".distance-select");
-const validOfferCodes = new Set(["LOSSFG", "CXR20", "STRIDERS20", "ECOFIT20"]);
+const validOfferCodes = new Set(["LOSSFG", "CXR20", "STRIDER20", "ECOFIT20"]);
 let groupRunnerDrafts = {};
 const packageOptions = {
   individual: { label: "Individual", count: 1, amount: 2500 },

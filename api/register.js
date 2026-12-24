@@ -1,7 +1,7 @@
 const QRCode = require("qrcode");
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DISTANCES = new Set(["2K Fun Run", "5K Community Run", "10K Competitive Run"]);
-const VALID_OFFER_CODES = new Set(["LOSSFG", "CXR20", "STRIDERS20", "ECOFIT20"]);
+const VALID_OFFER_CODES = new Set(["LOSSFG", "CXR20", "STRIDER20", "ECOFIT20"]);
 const PACKAGES = {
   individual: { count: 1, fee: 2500 },
   squad: { count: 6, fee: 12000 },

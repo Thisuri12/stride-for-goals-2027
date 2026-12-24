@@ -6,7 +6,7 @@
 const ENTRY_FEE_LKR = 2500;
 const BIB_STARTS = { "2K Fun Run": 2001, "5K Community Run": 5001, "10K Competitive Run": 1001 };
 const BIB_PROPERTY_KEYS = { "2K Fun Run": "NEXT_BIB_2K", "5K Community Run": "NEXT_BIB_5K", "10K Competitive Run": "NEXT_BIB_10K" };
-const VALID_OFFER_CODES = ["LOSSFG", "CXR20", "STRIDERS20", "ECOFIT20"];
+const VALID_OFFER_CODES = ["LOSSFG", "CXR20", "STRIDER20", "ECOFIT20"];
 const BIB_REISSUE_ENDPOINT = "https://stride-for-goals-2027.vercel.app/api/reissue-bibs";
 const BIB_REISSUE_BATCH_SIZE = 12;
 const REGISTRATION_HEADERS = [
