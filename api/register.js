@@ -27,7 +27,7 @@ module.exports = async function register(req, res) {
   const runners = incomingRunners.map(normalizeRunner);
   if (data.healthDeclaration !== true) return res.status(400).json({ ok: false, message: "Please confirm that every runner is in suitable health and understands their selected distance." });
   if (!/^[a-f0-9-]{36}$/i.test(requestId) || runners.some(runner => !validRunner(runner, data.consent === true))) return res.status(400).json({ ok: false, message: "Some runner details are missing or invalid. Please check every runner and try again." });
-  if (new Set(runners.map(runner => runner.email)).size !== runners.length) return res.status(400).json({ ok: false, message: "Each runner needs a different email address so we can send their BIB and QR code." });
+  
   if (runners.some(runner => runner.distance === "10K Competitive Run" && runner.age < 16)) return res.status(400).json({ ok: false, message: "The 10K competitive category is for runners aged 16 and over." });
   if (runners.some(runner => runner.age < 18 && !runner.guardianConsent)) return res.status(400).json({ ok: false, message: "Please confirm parent or guardian consent for every runner under 18." });
 
